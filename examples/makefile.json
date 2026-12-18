@@ -1,0 +1,6 @@
+{
+  "name": "Makefile target",
+  "ports": { "api": 8000, "web": 8080 },
+  "copyFromMain": [".env"],
+  "make": { "target": "run_full" }
+}

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A stack in a worktree nested inside the main checkout (e.g. `.worktrees/x`) is no longer also shown on the main checkout as "started outside the app".
+- `make`: run one Makefile target as the stack, e.g. `make run_full`. It runs on slot 0 only, because the Makefile fixes the ports.
 
 ## 2.0.2
 

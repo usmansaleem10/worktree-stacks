@@ -193,14 +193,18 @@ final class Store: ObservableObject {
         if !others.isEmpty {
             let a = NSAlert()
             a.messageText = "\(others.map(\.shortName).joined(separator: ", ")) \(others.count == 1 ? "is" : "are") already running"
-            a.informativeText = "Stop \(others.count == 1 ? "it" : "them") and start \(wt.shortName) on the usual ports, or run \(wt.shortName) alongside on the next free ports? Stacks of one repository usually share databases and other services, so they can affect each other."
             a.addButton(withTitle: "Stop and Start Here")
-            a.addButton(withTitle: "Run Alongside")
+            if config.make == nil {
+                a.informativeText = "Stop \(others.count == 1 ? "it" : "them") and start \(wt.shortName) on the usual ports, or run \(wt.shortName) alongside on the next free ports? Stacks of one repository usually share databases and other services, so they can affect each other."
+                a.addButton(withTitle: "Run Alongside")
+            } else if let make = config.make {
+                a.informativeText = "\(wt.shortName) starts with make \(make.target), whose ports are fixed by the Makefile, so only one stack of this repository can run. Stop \(others.count == 1 ? "it" : "them") and start \(wt.shortName)?"
+            }
             a.addButton(withTitle: "Cancel")
             NSApp.activate(ignoringOtherApps: true)
             switch a.runModal() {
             case .alertFirstButtonReturn: stopFirst = others
-            case .alertSecondButtonReturn: break
+            case .alertSecondButtonReturn where config.make == nil: break
             default: return
             }
         }
@@ -237,8 +241,9 @@ final class Store: ObservableObject {
                 for (o, _) in stopping { self.busy.remove(o.path) }
                 guard let slot else {
                     self.busy.remove(wt.path)
-                    return self.alert("No free ports for \(wt.shortName)",
-                                      "All \(config.slotCount) slots have a port in use. Stop a stack, or raise \"maxSlots\" in the configuration.")
+                    return self.alert("No free ports for \(wt.shortName)", config.make != nil
+                                      ? "A port of make \(config.make?.target ?? "") is in use. Stop whatever holds it, then start again."
+                                      : "All \(config.slotCount) slots have a port in use. Stop a stack, or raise \"maxSlots\" in the configuration.")
                 }
                 self.launch(wt, slot: slot, setup: setup)
             }

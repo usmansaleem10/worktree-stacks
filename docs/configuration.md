@@ -51,6 +51,7 @@ More in [`examples/`](../examples).
 | `requires` | array | Checked before the processes start. Each entry `{ "anyOf": [paths], "message": "…" }` fails the start with its message unless one of the paths exists. |
 | `processes` | array of commands | The processes to run. Each needs `name` and `run`. |
 | `procfile` | object | Read processes from a Procfile instead of, or as well as, `processes`. See below. |
+| `make` | object | Run one Makefile target as the stack. See below. |
 | `detect` | array of strings | Command-line keywords (e.g. `"celery"`, `"vite"`) used to find this repository's stacks that were started outside the app, so they show up and can be stopped. |
 | `stopTimeout` | number, default `8` | Seconds between TERM and KILL when stopping. |
 
@@ -73,6 +74,16 @@ A **command** is `{ "name": "…", "run": "…", "cwd": "…" }`. `run` is a bas
 - `append`: per process, text added to the end of its command.
 
 Because each worktree's own Procfile is read, every branch keeps its own commands.
+
+### Makefile target
+
+```json
+"make": { "target": "run_full", "cwd": ".", "args": "" }
+```
+
+- `target`: one target, run as `make <target>` in `cwd` (relative to the worktree, defaults to it), with `args` added after it.
+- The target usually fixes its own ports, so a `make` stack only ever uses slot 0: Start offers to stop the repository's other stack, never to run alongside. `ports` still lists those fixed ports, so the app knows when the stack is up.
+- Use `procfile` or `processes` instead when stacks should run side by side on shifted ports.
 
 ## Placeholders
 

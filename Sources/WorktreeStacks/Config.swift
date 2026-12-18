@@ -12,6 +12,8 @@ struct StackConfig: Codable {
         var replace: [String: [[String]]]?
         var append: [String: String]?
     }
+    /// A Makefile target run as the whole stack. Its ports are fixed by the Makefile, so it gets one slot.
+    struct Make: Codable { var target: String; var cwd: String?; var args: String? }
 
     var name: String?
     var ports: [String: Int]
@@ -26,11 +28,12 @@ struct StackConfig: Codable {
     var requires: [Requirement]?
     var processes: [ProcessSpec]?
     var procfile: Procfile?
+    var make: Make?
     var detect: [String]?
     var stopTimeout: Double?
 
     var step: Int { max(slotStep ?? 10, 1) }
-    var slotCount: Int { min(max(maxSlots ?? 20, 1), 100) }
+    var slotCount: Int { make != nil ? 1 : min(max(maxSlots ?? 20, 1), 100) }
     var hasSetup: Bool { !(setup ?? []).isEmpty }
     var timeout: Double { min(max(stopTimeout ?? 8, 1), 120) }
 
@@ -38,8 +41,11 @@ struct StackConfig: Codable {
 
     func validate() throws {
         if ports.isEmpty { throw ConfigError.invalid("\"ports\" needs at least one entry.") }
-        if (processes ?? []).isEmpty && procfile == nil {
-            throw ConfigError.invalid("Add \"processes\" or \"procfile\" so there is something to start.")
+        if (processes ?? []).isEmpty && procfile == nil && make == nil {
+            throw ConfigError.invalid("Add \"processes\", \"procfile\" or \"make\" so there is something to start.")
+        }
+        if let make, make.target.isEmpty || make.target.contains(where: { $0.isWhitespace }) {
+            throw ConfigError.invalid("\"make.target\" must be one Makefile target, e.g. \"run_full\".")
         }
         for (key, port) in ports {
             if port < 1 || port + (slotCount - 1) * step > 65535 {

@@ -4,7 +4,7 @@
   "title": "Worktree Stacks configuration (.worktree-stacks.json)",
   "type": "object",
   "required": ["ports"],
-  "anyOf": [{ "required": ["processes"] }, { "required": ["procfile"] }],
+  "anyOf": [{ "required": ["processes"] }, { "required": ["procfile"] }, { "required": ["make"] }],
   "properties": {
     "$schema": { "type": "string" },
     "name": { "type": "string", "description": "Shown in the log header." },
@@ -52,6 +52,16 @@
           "additionalProperties": { "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 } }
         },
         "append": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "make": {
+      "type": "object", "required": ["target"],
+      "description": "Run one Makefile target as the stack. Its ports are fixed by the Makefile, so only slot 0 is used.",
+      "properties": {
+        "target": { "type": "string", "pattern": "^\\S+$" },
+        "cwd": { "type": "string", "description": "The Makefile's folder, relative to the worktree. Defaults to the worktree." },
+        "args": { "type": "string", "description": "Added after the target, e.g. variable overrides." }
       },
       "additionalProperties": false
     },

@@ -294,6 +294,10 @@ final class Supervisor {
                 specs.append((name, command, cwd))
             }
         }
+        if let make = config.make {
+            let args = make.args.map { " " + vars.apply($0) } ?? ""
+            specs.append(("make", "make \(make.target)\(args)", resolve(vars.apply(make.cwd ?? "."))))
+        }
         guard !specs.isEmpty else { return fail("the configuration has no processes to start") }
         nameWidth = max(6, specs.map { $0.name.count }.max() ?? 0)
 
