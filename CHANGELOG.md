@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A stack in a worktree nested inside the main checkout (e.g. `.worktrees/x`) is no longer also shown on the main checkout as "started outside the app".
+
 ## 2.0.2
 
 - Start also refuses the unedited npm starter that 2.0.0 wrote, so an upgraded install no longer runs `npm install` in a pnpm, yarn or bun repository.

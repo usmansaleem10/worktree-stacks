@@ -156,6 +156,10 @@ enum Scanner {
         // Stacks started outside the app: a listening process whose working directory and command
         // line both point into the worktree, plus processes matching the repo's "detect" keywords.
         let unmanaged = paths.filter { stacks[$0] == nil }
+        // Match against every worktree, then keep only unmanaged owners: matching against the unmanaged
+        // ones alone credits a managed worktree's processes to a checkout its folder sits inside.
+        let unmanagedSet = Set(unmanaged)
+        func unmanagedOwner(_ text: String) -> String? { owner(of: text, in: paths).flatMap { unmanagedSet.contains($0) ? $0 : nil } }
         if !unmanaged.isEmpty {
             let candidates = portsByPid.keys.filter { commands[$0] != nil }
             if !candidates.isEmpty {
@@ -163,8 +167,8 @@ enum Scanner {
                 var current: Int32 = 0
                 for line in Shell.run("/usr/sbin/lsof", ["-a", "-p", list, "-d", "cwd", "-Fpn"], mergeStderr: false).1.split(separator: "\n") {
                     if line.hasPrefix("p") { current = Int32(line.dropFirst()) ?? 0 }
-                    if line.hasPrefix("n"), let wt = owner(of: String(line.dropFirst()), in: unmanaged),
-                       let command = commands[current], owner(of: command, in: unmanaged) == wt {
+                    if line.hasPrefix("n"), let wt = unmanagedOwner(String(line.dropFirst())),
+                       let command = commands[current], unmanagedOwner(command) == wt {
                         stacks[wt, default: StackInfo()].pids.insert(current)
                         stacks[wt]!.listening.append(contentsOf: portsByPid[current] ?? [])
                     }
@@ -172,7 +176,7 @@ enum Scanner {
             }
             if !keywords.isEmpty {
                 for (pid, command) in commands where keywords.contains(where: { command.contains($0) }) {
-                    if let wt = owner(of: command, in: unmanaged) { stacks[wt, default: StackInfo()].pids.insert(pid) }
+                    if let wt = unmanagedOwner(command) { stacks[wt, default: StackInfo()].pids.insert(pid) }
                 }
             }
             for k in unmanaged where stacks[k] != nil { stacks[k]!.listening = Array(Set(stacks[k]!.listening)).sorted() }
