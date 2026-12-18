@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.2
 
 - Start also refuses the unedited npm starter that 2.0.0 wrote, so an upgraded install no longer runs `npm install` in a pnpm, yarn or bun repository.
 
