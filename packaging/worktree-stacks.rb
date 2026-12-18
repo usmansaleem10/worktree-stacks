@@ -2,8 +2,8 @@
 # For a new release: set version and sha256 (from build/WorktreeStacks-<version>.dmg.sha256),
 # then copy this file to the tap.
 cask "worktree-stacks" do
-  version "2.0.1"
-  sha256 "404534263e29b5dab3f90df74f276ef7df6511bf26502e70b4cf50f49befb079"
+  version "2.0.2"
+  sha256 "d2c75df0ae916f22db0ec18f40993496ac79daaf11eac006a020693be5a11d68"
 
   url "https://github.com/usmansaleem10/worktree-stacks/releases/download/v#{version}/WorktreeStacks-#{version}.dmg"
   name "Worktree Stacks"
