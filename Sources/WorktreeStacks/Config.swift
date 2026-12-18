@@ -146,9 +146,30 @@ enum ConfigLoader {
         """
     }
 
-    /// True when the file at `path` is still exactly the starter written for `repo`.
+    /// The fixed npm starter that 2.0.0 wrote for every repository, still on disk where it was never edited.
+    static let legacyTemplate = """
+    {
+      "name": "My project",
+      "ports": { "web": 3000 },
+      "slotStep": 10,
+      "copyFromMain": [".env"],
+      "setup": [
+        { "name": "Install dependencies", "run": "npm install" }
+      ],
+      "requires": [
+        { "anyOf": ["node_modules"], "message": "Dependencies are missing. Start again with Full setup." }
+      ],
+      "processes": [
+        { "name": "web", "run": "npm run dev -- --port {port.web}" }
+      ]
+    }
+
+    """
+
+    /// True when the file at `path` is still exactly a starter: the one written for `repo`, or 2.0.0's.
     static func isUneditedTemplate(_ path: String, repo: String) -> Bool {
-        (try? String(contentsOfFile: path, encoding: .utf8)) == template(for: repo)
+        guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return false }
+        return text == template(for: repo) || text == legacyTemplate
     }
 }
 

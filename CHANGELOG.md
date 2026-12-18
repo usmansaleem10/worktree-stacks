@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Start also refuses the unedited npm starter that 2.0.0 wrote, so an upgraded install no longer runs `npm install` in a pnpm, yarn or bun repository.
+
 ## 2.0.1
 
 - The starter configuration is made for the repository: its name, and its package manager (pnpm, yarn, bun or npm) from the lockfile.
